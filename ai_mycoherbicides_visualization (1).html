@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI-Assisted Mycoherbicides: Real-Time Decision Making</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+
+        .main-title {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, #00ff88, #00ccff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            max-width: 800px;
+            margin: 0 auto;
+            line-height: 1.4;
+        }
+
+        .field-container {
+            position: relative;
+            width: 100%;
+            height: 500px;
+            background: linear-gradient(to bottom, #87CEEB 0%, #98FB98 30%, #228B22 100%);
+            border-radius: 20px;
+            margin: 30px 0;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .field-grid {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            grid-template-rows: repeat(8, 1fr);
+            gap: 2px;
+        }
+
+        .field-cell {
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .crop {
+            width: 20px;
+            height: 20px;
+            background: #32CD32;
+            border-radius: 50% 50% 0 0;
+            position: absolute;
+            bottom: 5px;
+            left: 50%;
+            transform: translateX(-50%);
+            animation: sway 3s ease-in-out infinite;
+        }
+
+        .crop::before {
+            content: '';
+            position: absolute;
+            width: 3px;
+            height: 15px;
+            background: #228B22;
+            left: 50%;
+            bottom: -15px;
+            transform: translateX(-50%);
+        }
+
+        .weed {
+            width: 15px;
+            height: 15px;
+            background: #FF4500;
+            position: absolute;
+            bottom: 5px;
+            left: 50%;
+            transform: translateX(-50%);
+            clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+        }
+
+        .weed.detected {
+            animation: pulse 1s ease-in-out infinite;
+            box-shadow: 0 0 20px #FF0000;
+        }
+
+        .scanner {
+            position: absolute;
+            top: -50px;
+            left: -50px;
+            width: 100px;
+            height: 100px;
+            background: radial-gradient(circle, rgba(0, 255, 255, 0.3) 0%, transparent 70%);
+            border: 2px solid #00FFFF;
+            border-radius: 50%;
+            animation: scan 8s linear infinite;
+            z-index: 10;
+        }
+
+        .drone {
+            position: absolute;
+            top: 50px;
+            left: 50px;
+            width: 60px;
+            height: 40px;
+            background: #333;
+            border-radius: 10px;
+            z-index: 20;
+            transition: all 0.5s ease;
+        }
+
+        .drone::before,
+        .drone::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: #666;
+            border-radius: 50%;
+            top: -10px;
+            animation: rotate 0.5s linear infinite;
+        }
+
+        .drone::before {
+            left: 5px;
+        }
+
+        .drone::after {
+            right: 5px;
+        }
+
+        .spray {
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 4px;
+            height: 20px;
+            background: linear-gradient(to bottom, #00FF88, transparent);
+            opacity: 0;
+            animation: spray 0.5s ease-out;
+        }
+
+        .ai-panel {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #00FF88;
+            backdrop-filter: blur(10px);
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            margin: 5px 0;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 10px;
+        }
+
+        .active {
+            background: #00FF88;
+            animation: blink 1s ease-in-out infinite;
+        }
+
+        .inactive {
+            background: #666;
+        }
+
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .metric-card {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: transform 0.3s ease;
+        }
+
+        .metric-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .metric-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #00FF88;
+            display: block;
+        }
+
+        .metric-label {
+            margin-top: 10px;
+            opacity: 0.8;
+        }
+
+        .controls {
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #00FF88, #00CCFF);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            margin: 0 10px;
+            border-radius: 25px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 255, 136, 0.3);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 255, 136, 0.4);
+        }
+
+        .process-steps {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .step {
+            text-align: center;
+            opacity: 0.3;
+            transition: all 0.5s ease;
+        }
+
+        .step.active-step {
+            opacity: 1;
+            transform: scale(1.05);
+        }
+
+        .clickable-step {
+            cursor: pointer;
+            opacity: 0.7;
+        }
+
+        .clickable-step:hover {
+            opacity: 1;
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 255, 136, 0.3);
+        }
+
+        .step-number {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(45deg, #00FF88, #00CCFF);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 10px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .clickable-step .step-number:hover {
+            transform: scale(1.1);
+            box-shadow: 0 5px 15px rgba(0, 255, 136, 0.5);
+        }
+
+        .step-title {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        /* Animations */
+        @keyframes scan {
+            0% { transform: translate(0, 0); }
+            25% { transform: translate(calc(100vw - 100px), 0); }
+            50% { transform: translate(calc(100vw - 100px), 400px); }
+            75% { transform: translate(0, 400px); }
+            100% { transform: translate(0, 0); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: translateX(-50%) scale(1); }
+            50% { transform: translateX(-50%) scale(1.2); }
+        }
+
+        @keyframes sway {
+            0%, 100% { transform: translateX(-50%) rotate(-2deg); }
+            50% { transform: translateX(-50%) rotate(2deg); }
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        @keyframes spray {
+            0% { opacity: 0; height: 0; }
+            50% { opacity: 1; height: 30px; }
+            100% { opacity: 0; height: 40px; }
+        }
+
+        @keyframes countUp {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        @keyframes slideDown {
+            from { transform: translate(-50%, -100%); opacity: 0; }
+            to { transform: translate(-50%, 0); opacity: 1; }
+        }
+
+        .animated-counter {
+            animation: countUp 0.5s ease-out;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .main-title {
+                font-size: 2rem;
+            }
+
+            .field-container {
+                height: 400px;
+            }
+
+            .ai-panel {
+                position: relative;
+                margin: 20px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 class="main-title">AI-Assisted Mycoherbicides</h1>
+            <p class="subtitle">Real-Time Decision Making: AI and ML technologies facilitate real-time weed detection, site-specific weed control, and optimized herbicide application, reducing environmental impact and production costs</p>
+        </div>
+
+        <div class="process-steps">
+            <div class="step clickable-step" id="step1" onclick="demonstrateStep(1)">
+                <div class="step-number">1</div>
+                <div class="step-title">AI Detection</div>
+                <div class="step-desc">Computer vision identifies weeds vs crops</div>
+            </div>
+            <div class="step clickable-step" id="step2" onclick="demonstrateStep(2)">
+                <div class="step-number">2</div>
+                <div class="step-title">Analysis</div>
+                <div class="step-desc">ML algorithms assess threat level</div>
+            </div>
+            <div class="step clickable-step" id="step3" onclick="demonstrateStep(3)">
+                <div class="step-number">3</div>
+                <div class="step-title">Precision Targeting</div>
+                <div class="step-desc">GPS coordinates for exact location</div>
+            </div>
+            <div class="step clickable-step" id="step4" onclick="demonstrateStep(4)">
+                <div class="step-number">4</div>
+                <div class="step-title">Nano Application</div>
+                <div class="step-desc">Controlled release mycoherbicides</div>
+            </div>
+        </div>
+
+        <div class="field-container">
+            <div class="field-grid" id="fieldGrid"></div>
+            <div class="scanner" id="scanner"></div>
+            <div class="drone" id="drone">
+                <div class="spray" id="spray"></div>
+            </div>
+            <div class="ai-panel">
+                <h3>AI Control System</h3>
+                <div class="status-indicator">
+                    <div class="status-dot active" id="scanStatus"></div>
+                    <span>Scanning Active</span>
+                </div>
+                <div class="status-indicator">
+                    <div class="status-dot inactive" id="detectionStatus"></div>
+                    <span>Weed Detected</span>
+                </div>
+                <div class="status-indicator">
+                    <div class="status-dot inactive" id="applicationStatus"></div>
+                    <span>Applying Treatment</span>
+                </div>
+                <div style="margin-top: 15px;">
+                    <div>Accuracy: <span id="accuracy">94.2%</span></div>
+                    <div>Coverage: <span id="coverage">0%</span></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="btn" onclick="startSimulation()">Start Simulation</button>
+            <button class="btn" onclick="resetSimulation()">Reset</button>
+            <button class="btn" onclick="toggleSpeed()">Speed: <span id="speedLabel">1x</span></button>
+        </div>
+
+        <div class="metrics">
+            <div class="metric-card">
+                <span class="metric-value animated-counter" id="herbicideReduction">85</span>
+                <div class="metric-label">% Herbicide Reduction</div>
+            </div>
+            <div class="metric-card">
+                <span class="metric-value animated-counter" id="costSavings">47</span>
+                <div class="metric-label">% Cost Savings</div>
+            </div>
+            <div class="metric-card">
+                <span class="metric-value animated-counter" id="accuracy">96</span>
+                <div class="metric-label">% Detection Accuracy</div>
+            </div>
+            <div class="metric-card">
+                <span class="metric-value animated-counter" id="envImpact">72</span>
+                <div class="metric-label">% Environmental Impact Reduction</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let simulationActive = false;
+        let speed = 1;
+        let currentStep = 1;
+        let weedCount = 0;
+        let treatedWeeds = 0;
+
+        // Initialize field
+        function initializeField() {
+            const fieldGrid = document.getElementById('fieldGrid');
+            fieldGrid.innerHTML = '';
+            
+            for (let i = 0; i < 80; i++) {
+                const cell = document.createElement('div');
+                cell.className = 'field-cell';
+                
+                // Randomly place crops and weeds
+                if (Math.random() < 0.7) {
+                    const crop = document.createElement('div');
+                    crop.className = 'crop';
+                    cell.appendChild(crop);
+                } else if (Math.random() < 0.4) {
+                    const weed = document.createElement('div');
+                    weed.className = 'weed';
+                    weed.dataset.id = weedCount++;
+                    cell.appendChild(weed);
+                }
+                
+                fieldGrid.appendChild(cell);
+            }
+        }
+
+        function updateStep(stepNumber) {
+            // Remove active class from all steps
+            for (let i = 1; i <= 4; i++) {
+                document.getElementById(`step${i}`).classList.remove('active-step');
+            }
+            // Add active class to current step
+            document.getElementById(`step${stepNumber}`).classList.add('active-step');
+            currentStep = stepNumber;
+        }
+
+        function updateStatus(scanning, detected, applying) {
+            document.getElementById('scanStatus').className = `status-dot ${scanning ? 'active' : 'inactive'}`;
+            document.getElementById('detectionStatus').className = `status-dot ${detected ? 'active' : 'inactive'}`;
+            document.getElementById('applicationStatus').className = `status-dot ${applying ? 'active' : 'inactive'}`;
+        }
+
+        async function simulateDetection() {
+            const weeds = document.querySelectorAll('.weed:not(.detected)');
+            
+            for (let weed of weeds) {
+                if (!simulationActive) break;
+                
+                updateStep(1);
+                updateStatus(true, false, false);
+                
+                await new Promise(resolve => setTimeout(resolve, 1000 / speed));
+                
+                // Detection phase
+                weed.classList.add('detected');
+                updateStep(2);
+                updateStatus(true, true, false);
+                
+                await new Promise(resolve => setTimeout(resolve, 800 / speed));
+                
+                // Move drone to target
+                updateStep(3);
+                const drone = document.getElementById('drone');
+                const weedRect = weed.getBoundingClientRect();
+                const fieldRect = document.querySelector('.field-container').getBoundingClientRect();
+                
+                drone.style.left = (weedRect.left - fieldRect.left - 30) + 'px';
+                drone.style.top = (weedRect.top - fieldRect.top - 30) + 'px';
+                
+                await new Promise(resolve => setTimeout(resolve, 1000 / speed));
+                
+                // Application phase
+                updateStep(4);
+                updateStatus(false, false, true);
+                
+                // Show spray
+                const spray = document.getElementById('spray');
+                spray.style.animation = 'spray 0.5s ease-out';
+                
+                await new Promise(resolve => setTimeout(resolve, 500 / speed));
+                
+                // Remove weed (treated)
+                weed.style.opacity = '0.3';
+                weed.style.background = '#90EE90';
+                treatedWeeds++;
+                
+                // Update coverage
+                const coverage = Math.round((treatedWeeds / weedCount) * 100);
+                document.getElementById('coverage').textContent = coverage + '%';
+                
+                spray.style.animation = '';
+                
+                await new Promise(resolve => setTimeout(resolve, 500 / speed));
+            }
+            
+            updateStatus(true, false, false);
+            updateStep(1);
+        }
+
+        function animateCounters() {
+            const counters = [
+                { id: 'herbicideReduction', target: 85 },
+                { id: 'costSavings', target: 47 },
+                { id: 'accuracy', target: 96 },
+                { id: 'envImpact', target: 72 }
+            ];
+
+            counters.forEach(counter => {
+                const element = document.getElementById(counter.id);
+                let current = 0;
+                const increment = counter.target / 50;
+                
+                const timer = setInterval(() => {
+                    current += increment;
+                    if (current >= counter.target) {
+                        current = counter.target;
+                        clearInterval(timer);
+                    }
+                    element.textContent = Math.round(current);
+                }, 50);
+            });
+        }
+
+        function startSimulation() {
+            if (simulationActive) return;
+            
+            simulationActive = true;
+            treatedWeeds = 0;
+            document.getElementById('coverage').textContent = '0%';
+            
+            // Reset all weeds
+            document.querySelectorAll('.weed').forEach(weed => {
+                weed.classList.remove('detected');
+                weed.style.opacity = '1';
+                weed.style.background = '#FF4500';
+            });
+            
+            simulateDetection();
+            animateCounters();
+        }
+
+        function resetSimulation() {
+            simulationActive = false;
+            treatedWeeds = 0;
+            weedCount = 0;
+            currentStep = 1;
+            
+            updateStep(1);
+            updateStatus(true, false, false);
+            document.getElementById('coverage').textContent = '0%';
+            
+            // Reset drone position
+            const drone = document.getElementById('drone');
+            drone.style.left = '50px';
+            drone.style.top = '50px';
+            
+            initializeField();
+        }
+
+        function toggleSpeed() {
+            speed = speed === 1 ? 2 : speed === 2 ? 3 : 1;
+            document.getElementById('speedLabel').textContent = speed + 'x';
+        }
+
+        async function demonstrateStep(stepNumber) {
+            // Stop current simulation if running
+            simulationActive = false;
+            
+            // Reset all step states
+            for (let i = 1; i <= 4; i++) {
+                document.getElementById(`step${i}`).classList.remove('active-step');
+            }
+            
+            // Activate clicked step
+            updateStep(stepNumber);
+            
+            switch(stepNumber) {
+                case 1:
+                    // Demonstrate AI Detection
+                    updateStatus(true, false, false);
+                    showNotification("AI Detection: Scanning field with computer vision...");
+                    
+                    // Highlight scanner
+                    const scanner = document.getElementById('scanner');
+                    scanner.style.boxShadow = '0 0 30px #00FFFF';
+                    
+                    // Find and highlight a few weeds
+                    const weeds = document.querySelectorAll('.weed');
+                    weeds.forEach((weed, index) => {
+                        setTimeout(() => {
+                            weed.style.boxShadow = '0 0 15px #FFFF00';
+                            weed.style.animation = 'pulse 0.5s ease-in-out';
+                        }, index * 200);
+                    });
+                    
+                    setTimeout(() => {
+                        scanner.style.boxShadow = '';
+                        weeds.forEach(weed => {
+                            weed.style.boxShadow = '';
+                            weed.style.animation = '';
+                        });
+                    }, 3000);
+                    break;
+                    
+                case 2:
+                    // Demonstrate Analysis
+                    updateStatus(true, true, false);
+                    showNotification("Analysis: ML algorithms processing weed threat levels...");
+                    
+                    // Show analysis visualization
+                    const analysisOverlay = document.createElement('div');
+                    analysisOverlay.style.cssText = `
+                        position: absolute;
+                        top: 0;
+                        left: 0;
+                        width: 100%;
+                        height: 100%;
+                        background: radial-gradient(circle, rgba(255,255,0,0.2) 30%, transparent 60%);
+                        animation: pulse 2s ease-in-out;
+                        pointer-events: none;
+                        z-index: 5;
+                    `;
+                    document.querySelector('.field-container').appendChild(analysisOverlay);
+                    
+                    setTimeout(() => {
+                        analysisOverlay.remove();
+                    }, 2000);
+                    break;
+                    
+                case 3:
+                    // Demonstrate Precision Targeting
+                    updateStatus(true, true, false);
+                    showNotification("Precision Targeting: Calculating GPS coordinates...");
+                    
+                    // Move drone to demonstrate targeting
+                    const drone = document.getElementById('drone');
+                    const targetWeed = document.querySelector('.weed');
+                    if (targetWeed) {
+                        const weedRect = targetWeed.getBoundingClientRect();
+                        const fieldRect = document.querySelector('.field-container').getBoundingClientRect();
+                        
+                        drone.style.transition = 'all 2s ease';
+                        drone.style.left = (weedRect.left - fieldRect.left - 30) + 'px';
+                        drone.style.top = (weedRect.top - fieldRect.top - 30) + 'px';
+                        
+                        // Add targeting reticle
+                        const reticle = document.createElement('div');
+                        reticle.style.cssText = `
+                            position: absolute;
+                            width: 40px;
+                            height: 40px;
+                            border: 2px solid #FF0000;
+                            border-radius: 50%;
+                            top: ${weedRect.top - fieldRect.top - 20}px;
+                            left: ${weedRect.left - fieldRect.left - 20}px;
+                            animation: pulse 1s ease-in-out infinite;
+                            pointer-events: none;
+                            z-index: 15;
+                        `;
+                        document.querySelector('.field-container').appendChild(reticle);
+                        
+                        setTimeout(() => {
+                            reticle.remove();
+                            drone.style.left = '50px';
+                            drone.style.top = '50px';
+                        }, 3000);
+                    }
+                    break;
+                    
+                case 4:
+                    // Demonstrate Nano Application
+                    updateStatus(false, false, true);
+                    showNotification("Nano Application: Deploying nanoformulated mycoherbicides...");
+                    
+                    // Show spray effect on multiple weeds
+                    const sprayWeeds = document.querySelectorAll('.weed');
+                    sprayWeeds.forEach((weed, index) => {
+                        setTimeout(() => {
+                            // Create spray effect
+                            const sprayEffect = document.createElement('div');
+                            sprayEffect.style.cssText = `
+                                position: absolute;
+                                bottom: 10px;
+                                left: 50%;
+                                transform: translateX(-50%);
+                                width: 8px;
+                                height: 30px;
+                                background: linear-gradient(to bottom, #00FF88, transparent);
+                                animation: spray 1s ease-out;
+                                pointer-events: none;
+                            `;
+                            weed.parentElement.appendChild(sprayEffect);
+                            
+                            // Change weed color to show treatment
+                            setTimeout(() => {
+                                weed.style.background = '#90EE90';
+                                weed.style.opacity = '0.5';
+                                sprayEffect.remove();
+                            }, 1000);
+                        }, index * 300);
+                    });
+                    break;
+            }
+        }
+
+        function showNotification(message) {
+            // Remove existing notification
+            const existingNotif = document.querySelector('.notification');
+            if (existingNotif) existingNotif.remove();
+            
+            const notification = document.createElement('div');
+            notification.className = 'notification';
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                left: 50%;
+                transform: translateX(-50%);
+                background: rgba(0, 0, 0, 0.9);
+                color: #00FF88;
+                padding: 15px 25px;
+                border-radius: 25px;
+                z-index: 1000;
+                border: 1px solid #00FF88;
+                animation: slideDown 0.5s ease-out;
+            `;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        // Initialize on load
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeField();
+            updateStatus(true, false, false);
+            updateStep(1);
+            
+            // Make all steps clickable and add hover hint
+            for (let i = 1; i <= 4; i++) {
+                const step = document.getElementById(`step${i}`);
+                step.style.opacity = '0.7';
+                step.title = `Click to demonstrate Step ${i}`;
+            }
+            
+            // Auto-start simulation after 3 seconds
+            setTimeout(() => {
+                showNotification("Click on any step number (1-4) to see individual demonstrations!");
+            }, 1000);
+            
+            setTimeout(startSimulation, 4000);
+        });
+    </script>
+</body>
+</html>
